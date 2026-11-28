@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=DualSense Controller
+Comment=Native DualSense & DualSense Edge controller manager (zero Electron)
+Exec=dualsense-controller
+Icon=dualsense-controller
+Categories=Utility;Game;HardwareSettings;
+Terminal=false

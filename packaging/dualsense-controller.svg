@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256">
+  <rect x="16" y="16" width="224" height="224" rx="52" fill="#0d1117" stroke="#30363d" stroke-width="6"/>
+  <!-- Controller body -->
+  <path d="M84 86 C64 86 48 102 42 132 L32 182 C29 196 39 208 52 208 C63 208 71 200 78 184 L92 154 C97 146 105 142 114 142 L142 142 C151 142 159 146 164 154 L178 184 C185 200 193 208 204 208 C217 208 227 196 224 182 L214 132 C208 102 192 86 172 86 Z" fill="#161b22" stroke="#58a6ff" stroke-width="5" stroke-linejoin="round"/>
+  <!-- Touchpad + lightbar edge -->
+  <path d="M96 86 L160 86 L154 124 C153 128 149 131 144 131 L112 131 C107 131 103 128 102 124 Z" fill="#21262d" stroke="#388bfd" stroke-width="3"/>
+  <!-- Thumbsticks -->
+  <circle cx="98" cy="144" r="14" fill="#0d1117" stroke="#8b949e" stroke-width="4"/>
+  <circle cx="158" cy="144" r="14" fill="#0d1117" stroke="#8b949e" stroke-width="4"/>
+  <!-- D-pad -->
+  <path d="M70 106 L70 124 M61 115 L79 115" stroke="#c9d1d9" stroke-width="5" stroke-linecap="round"/>
+  <!-- Action buttons -->
+  <circle cx="186" cy="106" r="4" fill="#3fb950"/>
+  <circle cx="195" cy="115" r="4" fill="#f85149"/>
+  <circle cx="186" cy="124" r="4" fill="#58a6ff"/>
+  <circle cx="177" cy="115" r="4" fill="#d29922"/>
+</svg>

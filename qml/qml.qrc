@@ -1,0 +1,13 @@
+<RCC>
+    <qresource prefix="/">
+        <file>Main.qml</file>
+        <file>components/I18n.qml</file>
+        <file>components/GlassCard.qml</file>
+        <file>components/StudioSlider.qml</file>
+        <file>components/CustomToast.qml</file>
+        <file>components/ControllerVisualizer.qml</file>
+        <file>components/TriggerStudio.qml</file>
+        <file>components/LightingPanel.qml</file>
+        <file>components/AudioHapticsPanel.qml</file>
+    </qresource>
+</RCC>
