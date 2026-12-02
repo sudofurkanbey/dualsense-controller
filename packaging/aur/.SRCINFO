@@ -1,0 +1,23 @@
+pkgbase = dualsense-controller-git
+	pkgdesc = Native C11/Qt6 DualSense & DualSense Edge controller manager for Linux (zero Electron)
+	pkgver = 1.3.0.r0.g0000000
+	pkgrel = 1
+	url = https://github.com/sudofurkanbey/dualsense-controller
+	arch = x86_64
+	license = MIT
+	makedepends = git
+	makedepends = gcc
+	makedepends = make
+	makedepends = pkgconf
+	depends = qt6-base
+	depends = qt6-declarative
+	depends = hidapi
+	depends = systemd-libs
+	optdepends = pipewire: USB audio-to-haptics loopback
+	optdepends = libpulse: pactl channel volume routing for USB audio-to-haptics
+	provides = dualsense-controller
+	conflicts = dualsense-controller
+	source = dualsense-controller::git+https://github.com/sudofurkanbey/dualsense-controller.git
+	sha256sums = SKIP
+
+pkgname = dualsense-controller-git

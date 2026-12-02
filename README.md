@@ -19,6 +19,8 @@ A fast, zero-Electron native **C11 + Qt 6 QML** controller suite for the **Sony 
   - Built-in **Motor Safe-Zone Lock (Max 6)** enabled by default to protect internal trigger gears from premature wear, with an explicit toggle to unlock levels 7–8.
 - **Audio-to-Haptics & Dual-Motor Rumble:** Routes rear channels (channels 3 & 4) over PipeWire for USB voice-coil haptics without hijacking headphone audio, plus standard HID rumble over USB & Bluetooth.
 - **Bilingual UI (EN / TR):** Live in-app language switcher pill (**English default**, **Turkish** secondary) with instant UI translation.
+- **Battery and Bluetooth power saving:** A desktop notification warns when a discharging controller drops below 15%. Bluetooth controllers power off after 15 minutes without button, stick, trigger, or touchpad input by default; choose 5–60 minutes or disable it in the tray menu. The setting is saved.
+- **System Tray:** Close or minimize the window to keep the controller and emulation running in the background. Use the tray menu to view battery and active emulation, reset the controller, reopen the window, or quit. If no system tray is available, the window closes normally. Wayland desktops may require a tray/status notifier extension.
 - **Game Profiles & Instant Stock Reset:** One-click presets (*The Last of Us*, *FPS Tactical*, *Gran Turismo*, *Spider-Man*) and a global **Reset to Stock** button.
 - **Standalone CLI (`dualsense-ctl`):** Lightweight terminal binary for scripting triggers, LEDs, emulation, and live ASCII telemetry monitoring.
 - **Cross-Platform Ready Engine Core:** Clean platform abstraction (`src/virtual_controller.c` + `virtual_controller_linux.c` / `virtual_controller_win.c` stub for ViGEm).
@@ -52,6 +54,15 @@ sudo usermod -aG input "$USER"
 ## Building from Source
 
 ### Arch Linux *(I use Arch btw)*
+
+Install directly as a native Arch package (includes `dualsense-controller`, `dualsense-ctl`, `.desktop` entry, icon, and `udev` rules):
+```bash
+git clone https://github.com/sudofurkanbey/dualsense-controller.git
+cd dualsense-controller/packaging/aur
+makepkg -si
+```
+
+Or install build dependencies manually:
 ```bash
 sudo pacman -S --needed base-devel qt6-base qt6-declarative hidapi systemd-libs
 ```
@@ -114,6 +125,7 @@ dualsense-controller/
 ├── CMakeLists.txt                  # C library + CLI CMake build
 ├── LICENSE                         # MIT License
 ├── packaging/
+│   ├── aur/                        # Arch Linux PKGBUILD & .SRCINFO
 │   ├── dualsense-controller.desktop
 │   └── dualsense-controller.svg
 ├── scripts/

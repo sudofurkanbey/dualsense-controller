@@ -22,6 +22,7 @@ public:
     void stop();
     void queueCommand(std::function<void(dsx_device_t*)> cmd);
     void setEmulationMode(int mode);
+    void setAutoPowerOffMinutes(int minutes);
 
 signals:
     void stateUpdated(const dsx_controller_state_t &state, const QString &connType, bool isEdge);
@@ -34,6 +35,7 @@ protected:
 private:
     std::atomic<bool> m_running{true};
     std::atomic<int> m_targetEmuMode{DSX_EMU_NONE};
+    std::atomic<int> m_autoPowerOffMinutes{15};
     dsx_vcontroller_t *m_vcontroller{nullptr};
     QMutex m_cmdMutex;
     QList<std::function<void(dsx_device_t*)>> m_pendingCmds;
@@ -127,6 +129,9 @@ public:
     QString activeProfileId() const { return m_activeProfileId; }
 
     int emulationMode() const { return m_emulationMode; }
+    int activeEmulationMode() const { return m_activeEmulationMode; }
+    int autoPowerOffMinutes() const { return m_autoPowerOffMinutes; }
+    void setAutoPowerOffMinutes(int minutes);
     QString emulationModeName() const;
     bool isEmulating() const { return m_emulationMode != DSX_EMU_NONE; }
 
@@ -220,6 +225,8 @@ private:
     bool m_isEdge{false};
 
     int m_emulationMode{DSX_EMU_NONE};
+    int m_activeEmulationMode{DSX_EMU_NONE};
+    int m_autoPowerOffMinutes{15};
 
     bool m_audioHapticsEnabled{false};
     int m_hapticGain{80};

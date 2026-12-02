@@ -17,6 +17,7 @@ ApplicationWindow {
     I18n {
         id: i18n
         lang: "en"
+        onLangChanged: if (typeof trayController !== "undefined") trayController.language = lang
     }
 
     property int currentTab: 0 // 0=Dashboard, 1=Triggers, 2=Haptics, 3=Lighting, 4=Profiles
@@ -79,7 +80,7 @@ ApplicationWindow {
                                 anchors.verticalCenter: parent.verticalCenter
                                 Text {
                                     anchors.centerIn: parent
-                                    text: "v1.2"
+                                    text: "v1.3"
                                     font.bold: true
                                     font.pixelSize: 9
                                     color: "#4f8ff7"

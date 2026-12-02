@@ -105,6 +105,11 @@ static dsx_vcontroller_t* create_uinput_xbox360(void)
     }
 
     dsx_vcontroller_t *vc = (dsx_vcontroller_t*)malloc(sizeof(dsx_vcontroller_t));
+    if (!vc) {
+        ioctl(fd, UI_DEV_DESTROY);
+        close(fd);
+        return NULL;
+    }
     vc->fd = fd;
     vc->mode = DSX_EMU_XBOX360;
     return vc;
@@ -166,6 +171,11 @@ static dsx_vcontroller_t* create_uinput_ds4(void)
     }
 
     dsx_vcontroller_t *vc = (dsx_vcontroller_t*)malloc(sizeof(dsx_vcontroller_t));
+    if (!vc) {
+        ioctl(fd, UI_DEV_DESTROY);
+        close(fd);
+        return NULL;
+    }
     vc->fd = fd;
     vc->mode = DSX_EMU_DS4;
     return vc;

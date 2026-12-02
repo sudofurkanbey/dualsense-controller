@@ -69,7 +69,9 @@ dsx_device_info_t* dsx_enumerate(void)
             strncpy(item->path, cur->path, sizeof(item->path) - 1);
         }
         if (cur->serial_number) {
-            wcstombs(item->serial, cur->serial_number, sizeof(item->serial) - 1);
+            if (wcstombs(item->serial, cur->serial_number, sizeof(item->serial) - 1) == (size_t)-1) {
+                item->serial[0] = '\0';
+            }
         }
         item->vendor_id = cur->vendor_id;
         item->product_id = cur->product_id;
@@ -489,21 +491,25 @@ int dsx_read_state(dsx_device_t *dev, dsx_controller_state_t *state, int timeout
 {
     if (!dev || !dev->handle || !state) return -1;
 
-    uint8_t buf[128];
+    uint8_t buf[128] = {0};
     int res = hid_read_timeout(dev->handle, buf, sizeof(buf), timeout_ms);
     if (res <= 0) return res;
 
     const struct dsx_raw_input_report *raw = NULL;
+    bool has_full_report = false;
 
     if (buf[0] == DSX_REPORT_ID_INPUT_USB && res >= DSX_REPORT_LEN_INPUT_USB) {
         raw = (const struct dsx_raw_input_report *)&buf[1];
         dev->connection_type = DSX_CONN_USB;
+        has_full_report = true;
     } else if (buf[0] == DSX_REPORT_ID_INPUT_BT && res >= DSX_REPORT_LEN_INPUT_BT) {
         raw = (const struct dsx_raw_input_report *)&buf[2];
         dev->connection_type = DSX_CONN_BLUETOOTH;
+        has_full_report = true;
     } else if (buf[0] == 0x01 && res >= 10) {
         /* Simple BT / USB input report fallback */
         raw = (const struct dsx_raw_input_report *)&buf[1];
+        has_full_report = (res >= 1 + (int)sizeof(struct dsx_raw_input_report));
     } else {
         return 0; /* Unhandled packet */
     }
@@ -556,6 +562,11 @@ int dsx_read_state(dsx_device_t *dev, dsx_controller_state_t *state, int timeout
 
     /* Copy raw button bytes for debugging & verification */
     memcpy(state->raw_buttons, raw->buttons, 4);
+
+    if (!has_full_report) {
+        snprintf(state->battery_status, sizeof(state->battery_status), "Unknown");
+        return res;
+    }
 
     /* Touchpad points */
     for (int i = 0; i < 2; i++) {

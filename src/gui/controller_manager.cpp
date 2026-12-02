@@ -5,6 +5,8 @@
 #include <QProcess>
 #include <QFile>
 #include <QtGlobal>
+#include <QSettings>
+#include <cmath>
 
 ControllerWorker::ControllerWorker(QObject *parent)
     : QThread(parent)
@@ -33,12 +35,20 @@ void ControllerWorker::setEmulationMode(int mode)
     m_targetEmuMode = mode;
 }
 
+void ControllerWorker::setAutoPowerOffMinutes(int minutes)
+{
+    m_autoPowerOffMinutes = minutes;
+}
+
 void ControllerWorker::run()
 {
     dsx_init();
     dsx_device_t *dev = nullptr;
     bool lastConnected = false;
     int currentEmuMode = DSX_EMU_NONE;
+    int idleSetting = m_autoPowerOffMinutes.load();
+    QElapsedTimer idleTimer;
+    bool autoPowerOffSent = false;
 
     QElapsedTimer uiThrottleTimer;
     uiThrottleTimer.start();
@@ -72,6 +82,8 @@ void ControllerWorker::run()
             }
 
             lastConnected = true;
+            idleTimer.start();
+            autoPowerOffSent = false;
             QString connStr = (dsx_get_connection_type(dev) == DSX_CONN_BLUETOOTH) ? "Bluetooth" : "USB";
             QString serialStr = dsx_get_serial(dev);
             bool isEdge = dsx_is_edge(dev);
@@ -101,6 +113,31 @@ void ControllerWorker::run()
             emit connectionChanged(false, "Disconnected", "", false);
             continue;
         } else if (res > 0) {
+            const int timeoutMinutes = m_autoPowerOffMinutes.load();
+            if (timeoutMinutes != idleSetting) {
+                idleSetting = timeoutMinutes;
+                idleTimer.restart();
+                autoPowerOffSent = false;
+            }
+            const bool active = state.dpad_up || state.dpad_down || state.dpad_left || state.dpad_right
+                || state.btn_cross || state.btn_circle || state.btn_square || state.btn_triangle
+                || state.btn_l1 || state.btn_r1 || state.btn_l2 || state.btn_r2
+                || state.btn_l3 || state.btn_r3 || state.btn_create || state.btn_options
+                || state.btn_ps || state.btn_touchpad || state.btn_mute
+                || state.touch[0].active || state.touch[1].active
+                || std::abs(state.lx_norm) > 0.15f || std::abs(state.ly_norm) > 0.15f
+                || std::abs(state.rx_norm) > 0.15f || std::abs(state.ry_norm) > 0.15f
+                || state.trigger_l2 > 15 || state.trigger_r2 > 15;
+            if (active) {
+                idleTimer.restart();
+                autoPowerOffSent = false;
+            } else if (timeoutMinutes > 0 && !autoPowerOffSent
+                       && dsx_get_connection_type(dev) == DSX_CONN_BLUETOOTH
+                       && idleTimer.elapsed() >= qint64(timeoutMinutes) * 60 * 1000) {
+                dsx_power_off(dev);
+                autoPowerOffSent = true;
+            }
+
             /* 1000Hz zero-latency update to virtual controller */
             if (m_vcontroller) {
                 dsx_vcontroller_update(m_vcontroller, &state);
@@ -140,6 +177,8 @@ ControllerManager::ControllerManager(QObject *parent)
     connect(m_worker, &ControllerWorker::connectionChanged, this, &ControllerManager::onConnectionChanged);
     connect(m_worker, &ControllerWorker::emulationActiveChanged, this, &ControllerManager::onEmulationActiveChanged);
 
+    const int savedMinutes = QSettings().value("autoPowerOffMinutes", 15).toInt();
+    setAutoPowerOffMinutes(savedMinutes);
     m_worker->start(QThread::HighPriority);
 }
 
@@ -153,6 +192,15 @@ ControllerManager::~ControllerManager()
     }
     m_worker->stop();
     m_worker->wait();
+}
+
+void ControllerManager::setAutoPowerOffMinutes(int minutes)
+{
+    if (minutes != 0 && minutes != 5 && minutes != 10 && minutes != 15 && minutes != 30 && minutes != 60)
+        minutes = 15;
+    m_autoPowerOffMinutes = minutes;
+    m_worker->setAutoPowerOffMinutes(minutes);
+    QSettings().setValue("autoPowerOffMinutes", minutes);
 }
 
 QString ControllerManager::deviceName() const
@@ -520,8 +568,7 @@ void ControllerManager::setEmulationMode(int mode)
 
 void ControllerManager::onEmulationActiveChanged(int mode, bool active)
 {
-    Q_UNUSED(mode);
-    Q_UNUSED(active);
+    m_activeEmulationMode = active ? mode : DSX_EMU_NONE;
     emit emulationModeChanged();
 }
 

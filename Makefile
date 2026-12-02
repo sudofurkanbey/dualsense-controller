@@ -1,6 +1,7 @@
 CC ?= gcc
 CXX ?= g++
-CFLAGS ?= -Wall -Wextra -O2 -std=gnu11 -Iinclude $(shell pkg-config --cflags hidapi-hidraw 2>/dev/null || echo "-I/usr/include/hidapi")
+CFLAGS ?= -Wall -Wextra -O2 -std=gnu11
+override CFLAGS += -Iinclude $(shell pkg-config --cflags hidapi-hidraw 2>/dev/null || echo "-I/usr/include/hidapi")
 LIBS ?= $(shell pkg-config --libs hidapi-hidraw 2>/dev/null || echo "-lhidapi-hidraw") -ludev
 
 SRCDIR = src

@@ -1,6 +1,7 @@
 <RCC>
     <qresource prefix="/">
         <file>Main.qml</file>
+        <file alias="dualsense-controller.svg">../packaging/dualsense-controller.svg</file>
         <file>components/I18n.qml</file>
         <file>components/GlassCard.qml</file>
         <file>components/StudioSlider.qml</file>
